@@ -26,6 +26,7 @@ const BookFinder: React.FC = () => {
         setLoading(true);
         setBooks([]);
         setPage(0);
+        setError(null); // Clear error on new search
       } else {
         setLoadingMore(true);
       }
@@ -38,6 +39,7 @@ const BookFinder: React.FC = () => {
       else setBooks((prev) => [...prev, ...data.docs]);
 
       setPage(offset);
+      setError(null); // Clear error on success
     } catch (err) {
       setError("Failed to fetch books");
     } finally {
@@ -79,35 +81,38 @@ const BookFinder: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       {/* Header */}
       <header className="bg-white shadow-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center gap-3">
-          <h1 className="text-3xl font-bold text-indigo-700 flex-1">
+        <div className="max-w-6xl mx-auto px-4 py-4 sm:py-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-indigo-700 mb-3 sm:mb-4 text-center sm:text-left">
             📚 Book Finder
           </h1>
-          <div className="flex gap-1 w-full sm:w-auto px-2">
+          <div className="flex flex-col sm:flex-row gap-2 w-full">
             <select
               value={type}
               onChange={(e) =>
                 setType(e.target.value as "title" | "author" | "subject")
               }
-              className="border border-gray-300 rounded-lg px-3 py-2"
+              className="border border-gray-300 rounded-lg px-3 py-2 w-full sm:w-40"
             >
               <option value="title">Title</option>
               <option value="author">Author</option>
               <option value="subject">Subject</option>
             </select>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search books..."
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              className="border border-gray-300 rounded-lg px-3 py-2 w-64"
-            />
-            <button
-              onClick={handleSearch}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2"
-            >
-              <Search className="w-4 h-4" /> Search
-            </button>
+            <div className="flex gap-2 w-full sm:flex-1">
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search books..."
+                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                className="border border-gray-300 rounded-lg px-3 py-2 flex-1"
+              />
+              <button
+                onClick={handleSearch}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 whitespace-nowrap"
+              >
+                <Search className="w-4 h-4" />
+                <span className="hidden lg:block">Search</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -143,7 +148,7 @@ const BookFinder: React.FC = () => {
         <div ref={observerRef} className="flex justify-center py-8">
           {loadingMore && <Loader text="Loading more books..." />}
           {!loadingMore && books.length >= total && books.length > 0 && (
-            <p className="text-gray-500">🎉 You’ve reached the end!</p>
+            <p className="text-gray-500">🎉 You've reached the end!</p>
           )}
         </div>
       </main>
